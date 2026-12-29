@@ -1,0 +1,27 @@
+name: sync-upstream-v1.5.5
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync to upstream v1.5.5 keeping wrangler config
+        run: |
+          cp wrangler.jsonc /tmp/wrangler.jsonc
+          cp .github/workflows/sync-upstream.yml /tmp/sync-upstream.yml
+          git remote add upstream https://github.com/34892002/cffk.git
+          git fetch upstream tag v1.5.5
+          git checkout -B main v1.5.5
+          cp /tmp/wrangler.jsonc wrangler.jsonc
+          rm -rf .github
+          mkdir -p .github/workflows
+          cp /tmp/sync-upstream.yml .github/workflows/sync-upstream.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: upstream v1.5.5 with existing Cloudflare config" || true
+          git push --force origin main
